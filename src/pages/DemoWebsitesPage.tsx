@@ -573,7 +573,7 @@ export const DemoWebsitesPage: React.FC = () => {
 
   const getSelfDemoLink = (site: DemoWebsite) => {
     const base = typeof window !== 'undefined' ? window.location.origin : '';
-    return `${base}/demo-websites?site=${encodeURIComponent(site.id)}`;
+    return `${base}/demo-websites?demo=${encodeURIComponent(site.id)}`;
   };
 
   const handleCopySelfLink = (site: DemoWebsite) => {
@@ -609,7 +609,7 @@ export const DemoWebsitesPage: React.FC = () => {
     window.scrollTo(0, 0);
     try {
       const params = new URLSearchParams(window.location.search);
-      const targetId = params.get('site') || params.get('demo');
+      const targetId = params.get('demo');
       if (targetId) {
         const matched = websites.find((w) => w.id === targetId);
         if (matched) {
@@ -670,7 +670,8 @@ export const DemoWebsitesPage: React.FC = () => {
     setIframeKey((k) => k + 1);
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set('site', site.id);
+      url.searchParams.delete('site');
+      url.searchParams.set('demo', site.id);
       window.history.replaceState({}, '', url.pathname + url.search);
     } catch {
       // ignore
@@ -691,8 +692,8 @@ export const DemoWebsitesPage: React.FC = () => {
     setShowInWindowModal(false);
     try {
       const url = new URL(window.location.href);
-      url.searchParams.delete('site');
       url.searchParams.delete('demo');
+      url.searchParams.delete('site');
       window.history.replaceState({}, '', url.pathname + url.search);
     } catch {
       // ignore

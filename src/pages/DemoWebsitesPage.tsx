@@ -18,7 +18,9 @@ import {
   Minimize2,
   LayoutGrid,
   Play,
-  Eye
+  Eye,
+  Link2,
+  Check
 } from 'lucide-react';
 import { SEOMeta } from '../components/SEOMeta';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -563,9 +565,26 @@ export const DemoWebsitesPage: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [displayMode, setDisplayMode] = useState<'live' | 'static'>('live');
   const [iframeKey, setIframeKey] = useState(0);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleReload = () => {
     setIframeKey((k) => k + 1);
+  };
+
+  const getSelfDemoLink = (site: DemoWebsite) => {
+    const base = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${base}/demo-websites?site=${encodeURIComponent(site.id)}`;
+  };
+
+  const handleCopySelfLink = (site: DemoWebsite) => {
+    const link = getSelfDemoLink(site);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(link).catch(() => {});
+    }
+    setCopiedId(site.id);
+    setTimeout(() => {
+      setCopiedId((prev) => (prev === site.id ? null : prev));
+    }, 2000);
   };
 
   const liveEmbedUrl = useMemo(() => {
@@ -588,6 +607,21 @@ export const DemoWebsitesPage: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('site') || params.get('demo');
+      if (targetId) {
+        const matched = websites.find((w) => w.id === targetId);
+        if (matched) {
+          setActiveWebsite(matched);
+          setDisplayMode('live');
+          setIframeKey((k) => k + 1);
+          setShowInWindowModal(true);
+        }
+      }
+    } catch {
+      // ignore
+    }
   }, []);
 
   // Save to localStorage whenever websites change (always excluding AI Builder)
@@ -634,6 +668,13 @@ export const DemoWebsitesPage: React.FC = () => {
     setActiveWebsite(site);
     setDisplayMode('live');
     setIframeKey((k) => k + 1);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('site', site.id);
+      window.history.replaceState({}, '', url.pathname + url.search);
+    } catch {
+      // ignore
+    }
     if (asModal) {
       setShowInWindowModal(true);
     } else {
@@ -643,6 +684,18 @@ export const DemoWebsitesPage: React.FC = () => {
       } else {
         setShowInWindowModal(true);
       }
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowInWindowModal(false);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('site');
+      url.searchParams.delete('demo');
+      window.history.replaceState({}, '', url.pathname + url.search);
+    } catch {
+      // ignore
     }
   };
 
@@ -1248,18 +1301,36 @@ export const DemoWebsitesPage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Clean Action: Display in Window (Zero raw URLs displayed) */}
-                    <div className="mt-4 pt-3 border-t border-[var(--border-strong)]/60">
+                    {/* Clean Action: Display in Window + Copy Self Link (Zero raw URLs displayed) */}
+                    <div className="mt-4 pt-3 border-t border-[var(--border-strong)]/60 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleOpenInWindow(site, true);
                         }}
-                        className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-blue-500/25 cursor-pointer"
+                        className="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-blue-500/25 cursor-pointer"
                       >
                         <Monitor size={14} />
                         <span>Display in Window</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCopySelfLink(site);
+                        }}
+                        className="py-2.5 px-3 rounded-2xl bg-[var(--bg-base)] border border-[var(--border-strong)] hover:border-blue-500/50 text-[var(--text-secondary)] hover:text-white text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                        title="Copy shareable link to this demo"
+                      >
+                        {copiedId === site.id ? (
+                          <>
+                            <Check size={14} className="text-emerald-400" />
+                            <span className="text-emerald-400 text-[11px]">Copied</span>
+                          </>
+                        ) : (
+                          <Link2 size={14} />
+                        )}
                       </button>
                     </div>
 
@@ -1364,6 +1435,19 @@ export const DemoWebsitesPage: React.FC = () => {
 
                   <button
                     type="button"
+                    onClick={() => handleCopySelfLink(activeWebsite)}
+                    className="p-1.5 sm:p-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-xs"
+                    title="Copy link to this demo"
+                  >
+                    {copiedId === activeWebsite.id ? (
+                      <Check size={13} className="sm:w-3.5 sm:h-3.5 text-emerald-400" />
+                    ) : (
+                      <Link2 size={13} className="sm:w-3.5 sm:h-3.5" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={handleReload}
                     className="p-1.5 sm:p-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer"
                     title="Reload Live Demo"
@@ -1382,7 +1466,7 @@ export const DemoWebsitesPage: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => setShowInWindowModal(false)}
+                    onClick={handleCloseModal}
                     className="p-1.5 sm:p-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer"
                     title="Close Window"
                   >

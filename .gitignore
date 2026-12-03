@@ -26,10 +26,17 @@ dist-ssr
 *.sw?
 .vercel
 .env*
+trading-bot/.env
+trading-bot/bot_state.json
+trading-bot/bot2_state.json
+trading-bot/cache_*.json
 .next
 blacklane-nextjs/.next
 blacklane-nextjs/node_modules
 blacklane-nextjs/out
+codescanz-nextjs/.next
+codescanz-nextjs/node_modules
+codescanz-nextjs/out
 public/templates/blacklane-nextjs/.next
 public/templates/blacklane-nextjs/node_modules
 public/templates/blacklane-nextjs/out

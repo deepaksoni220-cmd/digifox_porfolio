@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /robot-view
+
+Host: https://codescan.studio
+Sitemap: https://codescan.studio/sitemap.xml

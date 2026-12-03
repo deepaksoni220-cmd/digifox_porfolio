@@ -68,7 +68,8 @@ export const getWhiteLabelTitle = (site: DemoWebsite): string => {
     'demo-cars-melbourne': 'Executive Fleet & Luxury Chauffeur Platform',
     'demo-motion-sneakers': 'Interactive 3D Athletic Footwear Experience',
     'demo-nova-creative': 'Avant-Garde Interactive Design Studio Portfolio',
-    'demo-lesa-app': 'Curated Gifts & Lifestyle Mobile Storefront'
+    'demo-lesa-app': 'Curated Gifts & Lifestyle Mobile Storefront',
+    'demo-codescanz-studio': '3D Retro-CRT Creative & Art Direction Studio'
   };
 
   if (maskMap[site.id]) return maskMap[site.id];
@@ -110,7 +111,8 @@ export const getWhiteLabelDescription = (site: DemoWebsite): string => {
     'demo-biska-fashion': 'Cutting-edge apparel brand storefront with lookbook, responsive product grid, cart drawer, and high-energy motion design.',
     'demo-cars-melbourne': 'High-end chauffeur and luxury transport platform featuring interactive fleet selector, Lenis smooth scrolling, and booking quotes.',
     'demo-motion-sneakers': 'Interactive 3D product showcase highlighting athletic footwear with customizable angles, colorways, and smooth camera transitions.',
-    'demo-nova-creative': 'Avant-garde digital design agency portfolio with interactive cursor physics, case study reveals, and booking workflow.'
+    'demo-nova-creative': 'Avant-garde digital design agency portfolio with interactive cursor physics, case study reveals, and booking workflow.',
+    'demo-codescanz-studio': 'Interactive Three.js & WebGL 3D studio showcase featuring a dark room of glowing CRT televisions, Lenis smooth scroll, and spring-physics motion.'
   };
 
   if (descMap[site.id]) return descMap[site.id];
@@ -147,7 +149,8 @@ export const getWhiteLabelShortChip = (site: DemoWebsite): string => {
     'demo-cars-melbourne': 'Fleet VIP',
     'demo-motion-sneakers': 'Footwear 3D',
     'demo-nova-creative': 'Studio 3D',
-    'demo-lesa-app': 'Lifestyle App'
+    'demo-lesa-app': 'Lifestyle App',
+    'demo-codescanz-studio': 'Codescanz 3D'
   };
   return shortMap[site.id] || site.category.split(' ')[0] || 'Demo';
 };
@@ -182,7 +185,8 @@ export const getFrameSimulatedUrl = (site: DemoWebsite): string => {
     'demo-cars-melbourne': 'transport/executive-fleet-booking',
     'demo-motion-sneakers': 'product-3d/footwear-configurator',
     'demo-nova-creative': 'creative-studio/design-portfolio',
-    'demo-lesa-app': 'mobile-commerce/curated-lifestyle'
+    'demo-lesa-app': 'mobile-commerce/curated-lifestyle',
+    'demo-codescanz-studio': 'creative-studio/codescanz-3d-crt'
   };
 
   const path = cleanSlugMap[site.id] || `${(site.category || 'prototype').toLowerCase().replace(/[^a-z0-9]+/g, '-')}/${site.id.replace(/^(digifox|demo)-/, '').toLowerCase()}`;
@@ -482,10 +486,20 @@ const DEFAULT_DEMO_WEBSITES: DemoWebsite[] = [
     tags: ['Gifts', 'Lifestyle', 'Mobile App', 'Instant Checkout'],
     previewImage: '/image-1783146270623-638183035.png',
     statusBadge: 'Digifox Prototype'
+  },
+  {
+    id: 'demo-codescanz-studio',
+    title: '3D Retro-CRT Creative & Art Direction Studio',
+    url: '/templates/codescanz/index.html',
+    category: 'Agency & Studio',
+    description: 'Interactive Three.js & WebGL 3D studio showcase featuring a dark room of glowing CRT televisions, Lenis smooth scroll, and spring-physics motion.',
+    tags: ['3D WebGL', 'Three.js', 'Art Direction', 'Studio', 'Lenis Scroll'],
+    previewImage: '/templates/codescanz/open-graph.jpg',
+    statusBadge: 'Digifox Prototype'
   }
 ];
 
-const STORAGE_KEY = 'digifox_demo_websites_v19';
+const STORAGE_KEY = 'digifox_demo_websites_v20';
 
 export const DemoWebsitesPage: React.FC = () => {
   const [websites, setWebsites] = useState<DemoWebsite[]>(() => {
@@ -510,6 +524,7 @@ export const DemoWebsitesPage: React.FC = () => {
       localStorage.removeItem('digifox_demo_websites_v16');
       localStorage.removeItem('digifox_demo_websites_v17');
       localStorage.removeItem('digifox_demo_websites_v18');
+      localStorage.removeItem('digifox_demo_websites_v19');
 
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {

@@ -503,6 +503,18 @@ const DEFAULT_DEMO_WEBSITES: DemoWebsite[] = [
 
 const STORAGE_KEY = 'digifox_demo_websites_v20';
 
+const LATEST_DEMO_IDS = [
+  'demo-codescanz-studio',
+  'digifox-spatial-longway',
+  'digifox-spatial-sip',
+  'digifox-spatial-flight',
+  'digifox-spatial-thumbstop',
+  'digifox-spatial-descent',
+  'digifox-spatial-spool',
+  'digifox-spatial-teasel',
+  'digifox-spatial-apparels'
+];
+
 export const DemoWebsitesPage: React.FC = () => {
   const [websites, setWebsites] = useState<DemoWebsite[]>(() => {
     if (typeof localStorage === 'undefined') return DEFAULT_DEMO_WEBSITES;
@@ -641,7 +653,13 @@ export const DemoWebsitesPage: React.FC = () => {
 
   // Categories with counts
   const categories = useMemo(() => {
-    const counts: Record<string, number> = { All: websites.length };
+    const latestCount = websites.filter(
+      (w) => w.isCustom || LATEST_DEMO_IDS.includes(w.id)
+    ).length;
+    const counts: Record<string, number> = {
+      All: websites.length,
+      Latest: latestCount
+    };
     websites.forEach((w) => {
       counts[w.category] = (counts[w.category] || 0) + 1;
     });
@@ -651,8 +669,12 @@ export const DemoWebsitesPage: React.FC = () => {
   // Filtered websites
   const filteredWebsites = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return websites.filter((site) => {
-      const matchesCategory = selectedCategory === 'All' || site.category === selectedCategory;
+    const list = websites.filter((site) => {
+      const matchesCategory =
+        selectedCategory === 'All' ||
+        (selectedCategory === 'Latest'
+          ? Boolean(site.isCustom || LATEST_DEMO_IDS.includes(site.id))
+          : site.category === selectedCategory);
       const matchesSearch =
         !q ||
         site.title.toLowerCase().includes(q) ||
@@ -662,6 +684,18 @@ export const DemoWebsitesPage: React.FC = () => {
 
       return matchesCategory && matchesSearch;
     });
+
+    if (selectedCategory === 'Latest') {
+      return [...list].sort((a, b) => {
+        if (a.isCustom && !b.isCustom) return -1;
+        if (!a.isCustom && b.isCustom) return 1;
+        const idxA = LATEST_DEMO_IDS.indexOf(a.id);
+        const idxB = LATEST_DEMO_IDS.indexOf(b.id);
+        return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+      });
+    }
+
+    return list;
   }, [websites, searchQuery, selectedCategory]);
 
   const handleOpenInWindow = (site: DemoWebsite, asModal: boolean = true) => {
